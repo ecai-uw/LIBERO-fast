@@ -44,7 +44,12 @@ class ControlEnv:
             bddl_file_name
         ), f"[error] {bddl_file_name} does not exist!"
 
-        controller_configs = suite.load_controller_config(default_controller=controller)
+        # robosuite 1.4 moved load_controller_config into robosuite.controllers
+        if hasattr(suite, "load_controller_config"):
+            controller_configs = suite.load_controller_config(default_controller=controller)
+        else:
+            from robosuite.controllers import load_controller_config
+            controller_configs = load_controller_config(default_controller=controller)
 
         problem_info = BDDLUtils.get_problem_info(bddl_file_name)
         # Check if we're using a multi-armed environment and use env_configuration argument if so

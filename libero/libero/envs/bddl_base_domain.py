@@ -8,7 +8,7 @@ from robosuite.models.tasks import ManipulationTask
 from robosuite.utils.placement_samplers import SequentialCompositeSampler
 from robosuite.utils.observables import Observable, sensor
 from robosuite.utils.mjcf_utils import CustomMaterial
-import robosuite.macros as macros
+# import robosuite.macros as macros
 
 import mujoco
 
