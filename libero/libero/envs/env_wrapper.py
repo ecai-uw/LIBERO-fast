@@ -15,6 +15,7 @@ class ControlEnv:
         bddl_file_name,
         robots=["Panda"],
         controller="OSC_POSE",
+        controller_configs=None,
         gripper_types="default",
         initialization_noise=None,
         use_camera_obs=True,
@@ -44,12 +45,17 @@ class ControlEnv:
             bddl_file_name
         ), f"[error] {bddl_file_name} does not exist!"
 
+        # Always load defaults, then merge caller overrides on top so callers only need
+        # to pass the keys they want to change (e.g. impedance_mode, kp, damping_ratio).
         # robosuite 1.4 moved load_controller_config into robosuite.controllers
         if hasattr(suite, "load_controller_config"):
-            controller_configs = suite.load_controller_config(default_controller=controller)
+            default_controller_configs = suite.load_controller_config(default_controller=controller)
         else:
             from robosuite.controllers import load_controller_config
-            controller_configs = load_controller_config(default_controller=controller)
+            default_controller_configs = load_controller_config(default_controller=controller)
+        if controller_configs is not None:
+            default_controller_configs.update(controller_configs)
+        controller_configs = default_controller_configs
 
         problem_info = BDDLUtils.get_problem_info(bddl_file_name)
         # Check if we're using a multi-armed environment and use env_configuration argument if so
